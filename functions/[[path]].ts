@@ -54,7 +54,7 @@ const userPage = (siteTitle: string) => {
             <p class="text-gray-500">가능하신 날짜를 모두 선택해주세요</p>
         </header>
         
-   // userPage 함수 내부의 날짜 선택 구역 부분을 찾아서 아래와 같이 변경하세요.
+   // userPage 함수 내부의 날짜 선택 구역 부분을 찾아서 아래와 같이 변경하세요.  //
 
         <!-- 날짜 선택 구역 -->
         <div id="date-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 mb-12">
