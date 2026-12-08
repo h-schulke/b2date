@@ -129,60 +129,22 @@ const userPage = (siteTitle: string) => {
             const res = await fetch('/api/dates');
             const dates = await res.json();
             const grid = document.getElementById('date-grid');
-            grid.innerHTML = dates.map(d => `
+            grid.innerHTML = dates.map(d => {
+                return \`
                 <label class="gh-card p-2 flex items-center gap-2 hover:border-blue-500 transition-all cursor-pointer group">
-                    <input type="checkbox" name="date-option" value="${d.id}" class="w-4 h-4 rounded">
+                    <input type="checkbox" name="date-option" value="\${d.id}" class="w-4 h-4 rounded">
                     <div class="flex-1 min-w-0">
-                        <span class="text-[10px] font-medium text-gray-400 block truncate">${d.category || '날짜'}</span>
-                        <span class="font-semibold text-sm truncate group-hover:text-blue-600">${d.name}</span>
+                        <span class="text-[10px] font-medium text-gray-400 block truncate">\${d.category || '날짜'}</span>
+                        <span class="font-semibold text-sm truncate group-hover:text-blue-600">\${d.name}</span>
                     </div>
                 </label>
-            `).join('');
+                \`;
+            }).join('');
         }
 
-        async function loadResponses() {
-            const res = await fetch('/api/responses');
-            const responses = await res.json();
-            const container = document.getElementById('order-container');
-            if (responses.length === 0) {
-                container.innerHTML = '<p class="text-center py-6 text-gray-400 text-sm">아직 투표 내역이 없습니다.</p>';
-                return;
-            }
-
-            if (viewMode === 'user') {
-                // 사용자별 그룹화: { "홍길동": ["12/20", "12/21"], "김철수": ["12/20"] }
-                const grouped = {};
-                responses.forEach(r => {
-                    const dates = JSON.parse(r.selected_dates || '[]');
-                    const dateNames = dates.map(id => {
-                        const d = responses.find(x => x.id === r.id); // 실제로는 date_name을 조인해서 가져오는 것이 좋음
-                        return d ? "날짜ID:\${id}" : id; 
-                    });
-                    // API에서 조인해서 가져오므로 실제 구현시에는 o.date_names 형태로 처리
-                    if(!grouped[r.user_name]) grouped[r.user_name] = [];
-                    grouped[r.user_name].push(r);
-                });
-                
-                // API 응답 구조에 따라 렌더링 (서버에서 조인하여 보낸다고 가정)
-                container.innerHTML = responses.map(r => {
-                    const selected = JSON.parse(r.selected_dates || '[]');
-                    const names = selected.map(id => {
-                        const dateObj = responses.find(x => x.id === id); // This is wrong, needs actual names
-                        return id; 
-                    });
-                    // 아래 loadResponses 내부 로직은 Part 3의 API 응답 구조에 맞춰 최적화됨
-                    return ""; 
-                }).join('');
-                
-                // 실제 렌더링은 아래 통합 로직에서 처리
-            }
-        }
-
-        // 뷰 모드에 따른 실제 렌더링 (API에서 조인된 데이터를 받는다고 가정)
         async function renderResponses() {
             const res = await fetch('/api/responses');
             const data = await res.json(); 
-            // data: [{id, user_name, selected_dates: "[1,2]", date_names: "12/20, 12/21"}, ...]
             const container = document.getElementById('order-container');
             
             if (data.length === 0) {
@@ -232,7 +194,7 @@ const userPage = (siteTitle: string) => {
 
         async function confirmOrder() {
             const user_name = document.getElementById('user-name').value;
-            const user_pw = document.getElementById('user-pw').value;
+            const user user_pw = document.getElementById('user-pw').value;
             if (!user_name || user_pw.length !== 4) return alert('이름과 4자리 비밀번호를 정확히 입력해주세요.');
             
             const selectedDates = Array.from(document.querySelectorAll('input[name="date-option"]:checked')).map(el => el.value);
