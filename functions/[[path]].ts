@@ -54,17 +54,14 @@ const userPage = (siteTitle: string) => {
             <p class="text-gray-500">가능하신 날짜를 모두 선택해주세요</p>
         </header>
         
-        <!-- 날짜 선택 구역 -->
         <div id="date-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 mb-12">
             <p class="text-center col-span-full py-10 text-gray-400">날짜 목록을 불러오는 중...</p>
         </div>
 
-        <!-- 등록 버튼 -->
         <div class="flex justify-center mb-12">
             <button onclick="openOrderModal()" class="gh-btn-primary px-8 py-3 rounded-md font-bold text-lg shadow-sm">선택 완료 및 등록하기</button>
         </div>
 
-        <!-- 투표 내역 구역 -->
         <div class="gh-card overflow-hidden">
             <div class="p-4 border-b gh-border flex justify-between items-center bg-gray-50">
                 <h2 class="font-semibold">🗳️ 투표 현황</h2>
@@ -72,9 +69,7 @@ const userPage = (siteTitle: string) => {
                     보기 변경: 사용자별
                 </button>
             </div>
-            <div id="order-container" class="p-4 space-y-2">
-                <!-- 투표 내역이 렌더링됨 -->
-            </div>
+            <div id="order-container" class="p-4 space-y-2"></div>
         </div>
 
         <div class="text-center mt-12">
@@ -82,7 +77,6 @@ const userPage = (siteTitle: string) => {
         </div>
     </div>
 
-    <!-- 등록 팝업 -->
     <div id="order-modal" class="fixed inset-0 modal-bg hidden flex items-center justify-center p-4 z-50">
         <div class="gh-card max-w-sm w-full p-6 shadow-2xl">
             <h3 class="text-xl font-bold mb-4">투표 등록</h3>
@@ -104,7 +98,6 @@ const userPage = (siteTitle: string) => {
         </div>
     </div>
 
-    <!-- 사용자 수정/삭제 팝업 -->
     <div id="manage-modal" class="fixed inset-0 modal-bg hidden flex items-center justify-center p-4 z-50">
         <div class="gh-card max-w-sm w-full p-6 shadow-2xl">
             <h3 class="text-xl font-bold mb-4">투표 관리</h3>
@@ -130,15 +123,13 @@ const userPage = (siteTitle: string) => {
             const dates = await res.json();
             const grid = document.getElementById('date-grid');
             grid.innerHTML = dates.map(d => {
-                return \`
-                <label class="gh-card p-2 flex items-center gap-2 hover:border-blue-500 transition-all cursor-pointer group">
+                return \`<label class="gh-card p-2 flex items-center gap-2 hover:border-blue-500 transition-all cursor-pointer group">
                     <input type="checkbox" name="date-option" value="\${d.id}" class="w-4 h-4 rounded">
                     <div class="flex-1 min-w-0">
                         <span class="text-[10px] font-medium text-gray-400 block truncate">\${d.category || '날짜'}</span>
                         <span class="font-semibold text-sm truncate group-hover:text-blue-600">\${d.name}</span>
                     </div>
-                </label>
-                \`;
+                </label>\`;
             }).join('');
         }
 
@@ -146,12 +137,10 @@ const userPage = (siteTitle: string) => {
             const res = await fetch('/api/responses');
             const data = await res.json(); 
             const container = document.getElementById('order-container');
-            
             if (data.length === 0) {
                 container.innerHTML = '<p class="text-center py-6 text-gray-400 text-sm">아직 투표 내역이 없습니다.</p>';
                 return;
             }
-
             if (viewMode === 'user') {
                 container.innerHTML = data.map(r => \`
                     <div class="flex justify-between items-center p-3 gh-border rounded-md bg-white">
@@ -160,8 +149,7 @@ const userPage = (siteTitle: string) => {
                             <span class="text-sm text-gray-600">\${r.date_names}</span>
                             <button onclick="openManageModal(\${r.id})" class="text-xs text-blue-500 underline">수정/삭제</button>
                         </div>
-                    </div>
-                \`).join('');
+                    </div>\`).join('');
             } else {
                 const dateMap = {};
                 data.forEach(r => {
@@ -175,8 +163,7 @@ const userPage = (siteTitle: string) => {
                     <div class="flex justify-between items-center p-3 gh-border rounded-md bg-white">
                         <span class="font-bold">\${date}</span>
                         <span class="text-sm text-gray-600">\${users.join(', ')}</span>
-                    </div>
-                \`).join('');
+                    </div>\`).join('');
             }
         }
 
@@ -185,20 +172,16 @@ const userPage = (siteTitle: string) => {
             if (checked.length === 0) return alert('최소 하나 이상의 날짜를 선택해주세요.');
             document.getElementById('order-modal').classList.remove('hidden');
         }
-
         function closeModal() {
             document.getElementById('order-modal').classList.add('hidden');
             document.getElementById('user-name').value = '';
             document.getElementById('user-pw').value = '';
         }
-
         async function confirmOrder() {
             const user_name = document.getElementById('user-name').value;
-            const user user_pw = document.getElementById('user-pw').value;
+            const user_pw = document.getElementById('user-pw').value;
             if (!user_name || user_pw.length !== 4) return alert('이름과 4자리 비밀번호를 정확히 입력해주세요.');
-            
             const selectedDates = Array.from(document.querySelectorAll('input[name="date-option"]:checked')).map(el => el.value);
-            
             const res = await fetch('/api/responses', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -206,17 +189,14 @@ const userPage = (siteTitle: string) => {
             });
             if (res.ok) { alert('투표가 완료되었습니다!'); closeModal(); renderResponses(); }
         }
-
         function openManageModal(id) {
             currentOrderId = id;
             document.getElementById('manage-modal').classList.remove('hidden');
         }
-
         function closeManageModal() {
             document.getElementById('manage-modal').classList.add('hidden');
             document.getElementById('manage-pw').value = '';
         }
-
         async function confirmManageAction() {
             const pw = document.getElementById('manage-pw').value;
             const res = await fetch('/api/responses/manage', {
@@ -227,18 +207,17 @@ const userPage = (siteTitle: string) => {
             if (res.ok) { alert('삭제되었습니다.'); closeManageModal(); renderResponses(); } 
             else { alert('비밀번호가 틀렸습니다.'); }
         }
-
         function toggleViewMode() {
             viewMode = viewMode === 'user' ? 'date' : 'user';
             document.getElementById('view-toggle-btn').innerText = '보기 변경: ' + (viewMode === 'user' ? '사용자별' : '날짜별');
             renderResponses();
         }
-
         loadDates();
         renderResponses();
     </script>
     `);
 };
+
 /* [Part 1에 이어지는 코드입니다] */
 
 const adminPage = () => {
@@ -270,7 +249,7 @@ const adminPage = () => {
                     <input id="d-cat" type="text" placeholder="분류 (예: 평일)" class="border gh-border p-2 rounded-md">
                     <input id="d-name" type="text" placeholder="날짜 및 시간" class="border gh-border p-2 rounded-md">
                     <div class="flex gap-2">
-                        <input id="d-price" type="number" placeholder="가격(미사용)" class="border gh-border p-2 rounded-md flex-1">
+                        <input id="d-price" type="number" placeholder="비고(미사용)" class="border gh-border p-2 rounded-md flex-1">
                         <button onclick="addDate()" class="gh-btn-primary px-4 py-2 rounded-md font-bold">추가</button>
                     </div>
                 </div>
@@ -433,6 +412,7 @@ const loginPage = () => {
     </script>
     `);
 };
+
 /* [Part 2에 이어지는 최종 부분입니다] */
 
 // --- Main Request Handler ---
