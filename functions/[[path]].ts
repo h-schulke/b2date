@@ -54,8 +54,6 @@ const userPage = (siteTitle: string) => {
             <p class="text-gray-500">가능하신 날짜를 모두 선택해주세요</p>
         </header>
         
-   // userPage 함수 내부의 날짜 선택 구역 부분을 찾아서 아래와 같이 변경하세요.  //
-
         <!-- 날짜 선택 구역 -->
         <div id="date-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 mb-12">
             <p class="text-center col-span-full py-10 text-gray-400">날짜 목록을 불러오는 중...</p>
@@ -131,15 +129,15 @@ const userPage = (siteTitle: string) => {
             const res = await fetch('/api/dates');
             const dates = await res.json();
             const grid = document.getElementById('date-grid');
-            grid.innerHTML = dates.map(d => \`
+            grid.innerHTML = dates.map(d => `
                 <label class="gh-card p-2 flex items-center gap-2 hover:border-blue-500 transition-all cursor-pointer group">
-                    <input type="checkbox" name="date-option" value="\${d.id}" class="w-4 h-4 rounded">
+                    <input type="checkbox" name="date-option" value="${d.id}" class="w-4 h-4 rounded">
                     <div class="flex-1 min-w-0">
-                        <span class="text-[10px] font-medium text-gray-400 block truncate">\${d.category || '날짜'}</span>
-                        <span class="font-semibold text-sm truncate group-hover:text-blue-600">\${d.name}</span>
+                        <span class="text-[10px] font-medium text-gray-400 block truncate">${d.category || '날짜'}</span>
+                        <span class="font-semibold text-sm truncate group-hover:text-blue-600">${d.name}</span>
                     </div>
                 </label>
-            \`).join('');
+            `).join('');
         }
 
         async function loadResponses() {
